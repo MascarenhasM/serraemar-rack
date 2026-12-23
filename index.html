@@ -3,31 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Serra&amp;Mar Rack — Monitoramento Remoto</title>
+  <title>Serra&amp;Mar Rack — Comparação de Sensores</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; color: #222; margin: 0; padding: 20px; text-align: center; }
-    .container { max-width: 760px; margin: auto; }
-    .logo-box { background: #fff; padding: 14px 20px 10px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 14px; }
-    .logo-box svg { max-width: 260px; width: 100%; height: auto; display: block; margin: 0 auto; }
+    .container { max-width: 860px; margin: auto; }
+    .logo-box, .painel-atual, .chart-box, .table-box { background: #fff; padding: 14px 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin: 14px 0; }
+    .logo-box svg { max-width: 240px; width: 100%; height: auto; display: block; margin: 0 auto; }
     .logo-sub { font-size: 0.72rem; letter-spacing: 1.4px; color: #444; margin-top: 4px; text-transform: uppercase; }
     .titulo { margin: 8px 0 4px; font-size: 1.25rem; color: #007d94; }
-    .status { font-size: 0.8rem; color: #666; margin-top: 4px; }
-    .painel-atual { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin: 14px 0; }
+    .status { font-size: 0.8rem; color: #666; }
     .data-hora-badge { font-size: 0.95rem; font-weight: 600; color: #555; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
-    .cards { display: flex; gap: 12px; }
-    .card { flex: 1; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e5e7eb; }
-    .valor { font-size: 2rem; font-weight: bold; margin: 6px 0 0; }
-    .val-temp { color: #d93829; }
-    .val-umid { color: #0b63ce; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .card { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; }
+    .card small { display: block; color: #666; font-size: 0.8rem; }
+    .valor { font-size: 1.6rem; font-weight: bold; margin-top: 4px; }
     .btn { display: inline-block; margin-top: 12px; padding: 8px 18px; background: #0b63ce; color: #fff; border: none; border-radius: 6px; font-size: 0.9rem; cursor: pointer; }
-    .btn:hover { background: #094ea3; }
-    .chart-box { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin: 16px 0; text-align: left; }
-    .chart-box h4 { margin: 0 0 10px 4px; font-size: 0.95rem; color: #333; }
-    canvas { width: 100%; height: 220px; display: block; }
-    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    th, td { padding: 9px 12px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+    .chart-box { text-align: left; }
+    .chart-box h4 { margin: 0 0 8px 4px; font-size: 0.95rem; color: #333; }
+    canvas { width: 100%; height: 210px; display: block; }
+    .table-box { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #eee; white-space: nowrap; }
     th { background: #0b63ce; color: #fff; }
-    tr:last-child td { border-bottom: none; }
     .erro { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; margin: 12px 0; display: none; font-size: 0.9rem; }
   </style>
 </head>
@@ -44,7 +41,7 @@
         <path d="M 210 142 C 245 112, 290 98, 310 112 C 285 152, 245 152, 210 142 Z" fill="#00aec4"/>
       </svg>
       <div class="logo-sub">Colégio de Educação Personalizada</div>
-      <div class="titulo">Monitoramento Remoto do Rack de TI</div>
+      <div class="titulo">Comparação de Sensores — Rack de TI</div>
       <div class="status" id="statusAtualizacao">Conectando ao Firebase...</div>
     </div>
 
@@ -53,51 +50,53 @@
     <div class="painel-atual">
       <div class="data-hora-badge" id="dataHoraAtual">Data e Hora da Leitura: --</div>
       <div class="cards">
-        <div class="card">
-          <div>Temperatura</div>
-          <div class="valor val-temp" id="tempAtual">-- °C</div>
-        </div>
-        <div class="card">
-          <div>Umidade</div>
-          <div class="valor val-umid" id="umidAtual">-- %</div>
-        </div>
+        <div class="card"><small>DHT — Temperatura</small><div class="valor" style="color:#d93829;" id="dhtTemp">-- °C</div></div>
+        <div class="card"><small>DHT — Umidade</small><div class="valor" style="color:#0b63ce;" id="dhtUmid">-- %</div></div>
+        <div class="card"><small>SHT40 — Temperatura</small><div class="valor" style="color:#e67e22;" id="shtTemp">-- °C</div></div>
+        <div class="card"><small>SHT40 — Umidade</small><div class="valor" style="color:#008394;" id="shtUmid">-- %</div></div>
+        <div class="card"><small>BME280 — Temperatura</small><div class="valor" style="color:#8e44ad;" id="bmeTemp">-- °C</div></div>
+        <div class="card"><small>BME280 — Umidade</small><div class="valor" style="color:#16a085;" id="bmeUmid">-- %</div></div>
+        <div class="card"><small>BME280 — Pressão</small><div class="valor" style="color:#2c3e50;" id="bmePress">-- hPa</div></div>
       </div>
       <button class="btn" onclick="atualizarDados()">Atualizar Agora</button>
     </div>
 
-    <div class="chart-box">
-      <h4>Gráfico de Temperatura (°C)</h4>
-      <canvas id="chartTemp"></canvas>
-    </div>
+    <div class="chart-box"><h4>DHT — Temperatura (°C)</h4><canvas id="cDhtT"></canvas></div>
+    <div class="chart-box"><h4>DHT — Umidade (%)</h4><canvas id="cDhtU"></canvas></div>
+    <div class="chart-box"><h4>SHT40 — Temperatura (°C)</h4><canvas id="cShtT"></canvas></div>
+    <div class="chart-box"><h4>SHT40 — Umidade (%)</h4><canvas id="cShtU"></canvas></div>
+    <div class="chart-box"><h4>BME280 — Temperatura (°C)</h4><canvas id="cBmeT"></canvas></div>
+    <div class="chart-box"><h4>BME280 — Umidade (%)</h4><canvas id="cBmeU"></canvas></div>
+    <div class="chart-box"><h4>BME280 — Pressão Atmosférica (hPa)</h4><canvas id="cBmeP"></canvas></div>
 
-    <div class="chart-box">
-      <h4>Gráfico de Umidade (%)</h4>
-      <canvas id="chartUmid"></canvas>
+    <div class="table-box">
+      <h4 id="tituloTabela" style="margin:0 0 10px 0;">Histórico de Leituras</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Data e Hora</th>
+            <th>DHT (°C)</th>
+            <th>DHT (%)</th>
+            <th>SHT40 (°C)</th>
+            <th>SHT40 (%)</th>
+            <th>BME280 (°C)</th>
+            <th>BME280 (%)</th>
+            <th>BME280 (hPa)</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaCorpo"><tr><td colspan="8">Carregando...</td></tr></tbody>
+      </table>
     </div>
-
-    <h3 id="tituloTabela">Histórico de Leituras</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Data e Hora</th>
-          <th>Temperatura (°C)</th>
-          <th>Umidade (%)</th>
-        </tr>
-      </thead>
-      <tbody id="tabelaCorpo">
-        <tr><td colspan="3">Carregando dados...</td></tr>
-      </tbody>
-    </table>
   </div>
 
   <script>
-    // ===================== CONFIGURAÇÃO =====================
-    // Cole aqui a URL do seu Firebase Realtime Database (sem barra "/" no final)
     const FIREBASE_URL = "https://serraemar-rack-default-rtdb.firebaseio.com";
-    const LIMITE_REGISTROS = 100; // Quantidade máxima de pontos exibidos
-    // ========================================================
-
+    const LIMITE_REGISTROS = 100;
     let ultimoHistorico = [];
+
+    function fmt(v, unit = '') {
+      return (v != null && !isNaN(Number(v))) ? Number(v).toFixed(1) + unit : '--';
+    }
 
     function desenharGrafico(canvasId, labels, valores, corLinha, unidade) {
       const canvas = document.getElementById(canvasId);
@@ -108,82 +107,67 @@
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
 
-      const w = rect.width;
-      const h = rect.height;
-      const padL = 44, padR = 16, padT = 16, padB = 34;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-
+      const w = rect.width, h = rect.height;
+      const padL = 54, padR = 16, padT = 16, padB = 32;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
       ctx.clearRect(0, 0, w, h);
 
-      if (!valores.length) {
-        ctx.fillStyle = '#888';
-        ctx.font = '13px system-ui';
-        ctx.textAlign = 'center';
-        ctx.fillText('Sem dados registrados ainda', w / 2, h / 2);
+      const valid = valores.filter(v => v != null && !isNaN(v));
+      if (!valid.length) {
+        ctx.fillStyle = '#888'; ctx.font = '13px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Sem dados para este sensor', w / 2, h / 2);
         return;
       }
 
-      let minV = Math.min(...valores);
-      let maxV = Math.max(...valores);
+      let minV = Math.min(...valid), maxV = Math.max(...valid);
       if (minV === maxV) { minV -= 1; maxV += 1; }
-      else {
-        const margem = (maxV - minV) * 0.12;
-        minV -= margem;
-        maxV += margem;
-      }
+      else { const m = (maxV - minV) * 0.12; minV -= m; maxV += m; }
 
-      ctx.strokeStyle = '#e5e7eb';
-      ctx.fillStyle = '#666';
-      ctx.font = '11px system-ui';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      const passos = 4;
-      for (let i = 0; i <= passos; i++) {
-        const y = padT + (plotH / passos) * i;
-        const val = maxV - ((maxV - minV) / passos) * i;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(w - padR, y);
-        ctx.stroke();
+      ctx.strokeStyle = '#e5e7eb'; ctx.fillStyle = '#666'; ctx.font = '11px system-ui';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        const val = maxV - ((maxV - minV) / 4) * i;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
         ctx.fillText(val.toFixed(1) + unidade, padL - 6, y);
       }
 
-      const pts = valores.map((v, i) => ({
-        x: valores.length === 1 ? padL + plotW / 2 : padL + (plotW / (valores.length - 1)) * i,
-        y: padT + plotH - ((v - minV) / (maxV - minV)) * plotH
-      }));
-
-      ctx.strokeStyle = corLinha;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.strokeStyle = corLinha; ctx.lineWidth = 2.2; ctx.beginPath();
+      let started = false;
+      const pts = [];
+      valores.forEach((v, i) => {
+        const x = valores.length === 1 ? padL + plotW / 2 : padL + (plotW / (valores.length - 1)) * i;
+        if (v == null || isNaN(v)) return;
+        const y = padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+        pts.push({ x, y });
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      });
       ctx.stroke();
 
       ctx.fillStyle = corLinha;
-      pts.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      pts.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2); ctx.fill(); });
 
-      ctx.fillStyle = '#666';
-      ctx.font = '10px system-ui';
-      ctx.textBaseline = 'top';
-      const idxs = labels.length === 1 ? [0] : (labels.length === 2 ? [0, 1] : [0, Math.floor((labels.length - 1) / 2), labels.length - 1]);
-      idxs.forEach(i => {
-        ctx.textAlign = (i === 0 && labels.length > 1) ? 'left' : (i === labels.length - 1 && labels.length > 1 ? 'right' : 'center');
-        const curto = labels[i].length >= 16 ? labels[i].substring(11, 16) : labels[i];
-        ctx.fillText(curto, pts[i].x, padT + plotH + 8);
-      });
+      if (labels.length > 0) {
+        ctx.fillStyle = '#666'; ctx.font = '10px system-ui'; ctx.textBaseline = 'top';
+        const idxs = labels.length === 1 ? [0] : (labels.length === 2 ? [0, 1] : [0, Math.floor((labels.length - 1) / 2), labels.length - 1]);
+        idxs.forEach(i => {
+          const x = labels.length === 1 ? padL + plotW / 2 : padL + (plotW / (labels.length - 1)) * i;
+          ctx.textAlign = (i === 0 && labels.length > 1) ? 'left' : (i === labels.length - 1 && labels.length > 1 ? 'right' : 'center');
+          const curto = (labels[i] || '').length >= 16 ? labels[i].substring(11, 16) : (labels[i] || '');
+          ctx.fillText(curto, x, padT + plotH + 8);
+        });
+      }
     }
 
     function renderizarGraficos(hist) {
       const labels = hist.map(p => p.dataHora || '');
-      const temps = hist.map(p => Number(p.temperatura));
-      const umids = hist.map(p => Number(p.umidade));
-      desenharGrafico('chartTemp', labels, temps, '#d93829', '°');
-      desenharGrafico('chartUmid', labels, umids, '#0b63ce', '%');
+      desenharGrafico('cDhtT', labels, hist.map(p => p.dhtTemp  != null ? Number(p.dhtTemp)  : (p.temperatura != null ? Number(p.temperatura) : null)), '#d93829', '°');
+      desenharGrafico('cDhtU', labels, hist.map(p => p.dhtUmid  != null ? Number(p.dhtUmid)  : (p.umidade     != null ? Number(p.umidade)     : null)), '#0b63ce', '%');
+      desenharGrafico('cShtT', labels, hist.map(p => p.shtTemp  != null ? Number(p.shtTemp)  : null), '#e67e22', '°');
+      desenharGrafico('cShtU', labels, hist.map(p => p.shtUmid  != null ? Number(p.shtUmid)  : null), '#008394', '%');
+      desenharGrafico('cBmeT', labels, hist.map(p => p.bmeTemp  != null ? Number(p.bmeTemp)  : null), '#8e44ad', '°');
+      desenharGrafico('cBmeU', labels, hist.map(p => p.bmeUmid  != null ? Number(p.bmeUmid)  : null), '#16a085', '%');
+      desenharGrafico('cBmeP', labels, hist.map(p => p.bmePress != null ? Number(p.bmePress) : null), '#2c3e50', '');
     }
 
     async function atualizarDados() {
@@ -191,69 +175,54 @@
       const elStatus = document.getElementById('statusAtualizacao');
       elErro.style.display = 'none';
 
-      if (FIREBASE_URL.includes('SEU-PROJETO')) {
-        elErro.textContent = 'Configure a variável FIREBASE_URL no código do index.html com a URL do seu Realtime Database.';
-        elErro.style.display = 'block';
-        return;
-      }
-
       try {
-        // Busca a leitura atual e o histórico
         const [resAtual, resHist] = await Promise.all([
           fetch(`${FIREBASE_URL}/atual.json`),
           fetch(`${FIREBASE_URL}/leituras.json`)
         ]);
+        if (!resAtual.ok || !resHist.ok) throw new Error('Erro ao consultar o Firebase.');
 
-        if (!resAtual.ok || !resHist.ok) {
-          throw new Error('Falha ao consultar o Firebase. Verifique a URL e as regras de acesso.');
+        const a = await resAtual.json();
+        const obj = await resHist.json();
+
+        if (a) {
+          document.getElementById('dataHoraAtual').textContent = 'Data e Hora da Leitura: ' + (a.dataHora || '--');
+          document.getElementById('dhtTemp').textContent  = fmt(a.dhtTemp  ?? a.temperatura, ' °C');
+          document.getElementById('dhtUmid').textContent  = fmt(a.dhtUmid  ?? a.umidade,     ' %');
+          document.getElementById('shtTemp').textContent  = fmt(a.shtTemp,  ' °C');
+          document.getElementById('shtUmid').textContent  = fmt(a.shtUmid,  ' %');
+          document.getElementById('bmeTemp').textContent  = fmt(a.bmeTemp,  ' °C');
+          document.getElementById('bmeUmid').textContent  = fmt(a.bmeUmid,  ' %');
+          document.getElementById('bmePress').textContent = fmt(a.bmePress, ' hPa');
         }
 
-        const atual = await resAtual.json();
-        const leiturasObj = await resHist.json();
-
-        if (atual) {
-          document.getElementById('dataHoraAtual').textContent = 'Data e Hora da Leitura: ' + (atual.dataHora || '--');
-          document.getElementById('tempAtual').textContent = atual.temperatura != null ? Number(atual.temperatura).toFixed(1) + ' °C' : '-- °C';
-          document.getElementById('umidAtual').textContent = atual.umidade != null ? Number(atual.umidade).toFixed(1) + ' %' : '-- %';
-        }
-
-        // Converte o objeto do Firebase em array cronológico e pega os últimos N registros
-        let hist = leiturasObj ? Object.values(leiturasObj) : [];
-        if (hist.length > LIMITE_REGISTROS) {
-          hist = hist.slice(hist.length - LIMITE_REGISTROS);
-        }
+        let hist = obj ? Object.values(obj) : [];
+        if (hist.length > LIMITE_REGISTROS) hist = hist.slice(hist.length - LIMITE_REGISTROS);
         ultimoHistorico = hist;
 
         renderizarGraficos(hist);
-
-        // Preenche a tabela do mais recente para o mais antigo
-        const tbody = document.getElementById('tabelaCorpo');
         document.getElementById('tituloTabela').textContent = `Histórico (${hist.length} registros)`;
-
-        if (!hist.length) {
-          tbody.innerHTML = '<tr><td colspan="3">Nenhum registro encontrado ainda.</td></tr>';
-        } else {
-          tbody.innerHTML = hist.slice().reverse().map(p => `
-            <tr>
-              <td>${p.dataHora || '--'}</td>
-              <td>${p.temperatura != null ? Number(p.temperatura).toFixed(1) : '--'}</td>
-              <td>${p.umidade != null ? Number(p.umidade).toFixed(1) : '--'}</td>
-            </tr>
-          `).join('');
-        }
+        document.getElementById('tabelaCorpo').innerHTML = hist.slice().reverse().map(p => `
+          <tr>
+            <td>${p.dataHora || '--'}</td>
+            <td>${fmt(p.dhtTemp ?? p.temperatura)}</td>
+            <td>${fmt(p.dhtUmid ?? p.umidade)}</td>
+            <td>${fmt(p.shtTemp)}</td>
+            <td>${fmt(p.shtUmid)}</td>
+            <td>${fmt(p.bmeTemp)}</td>
+            <td>${fmt(p.bmeUmid)}</td>
+            <td>${fmt(p.bmePress)}</td>
+          </tr>
+        `).join('');
 
         elStatus.textContent = 'Última sincronização: ' + new Date().toLocaleTimeString('pt-BR');
-      } catch (err) {
-        elErro.textContent = err.message;
+      } catch (e) {
+        elErro.textContent = e.message;
         elErro.style.display = 'block';
-        elStatus.textContent = 'Erro ao atualizar';
       }
     }
 
-    window.addEventListener('load', () => {
-      atualizarDados();
-      setInterval(atualizarDados, 30000); // Atualiza automaticamente a cada 30 segundos
-    });
+    window.addEventListener('load', () => { atualizarDados(); setInterval(atualizarDados, 30000); });
     window.addEventListener('resize', () => renderizarGraficos(ultimoHistorico));
   </script>
 </body>
